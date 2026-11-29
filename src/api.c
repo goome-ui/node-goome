@@ -704,6 +704,15 @@ static napi_value w_goome_bitmap_free(napi_env env, napi_callback_info info)
     return ret_undef(env);
 }
 
+static napi_value w_goome_window_icon(napi_env env, napi_callback_info info)
+{
+    napi_value a[2];
+    size_t n = 2;
+    napi_get_cb_info(env, info, &n, a, NULL, NULL);
+    int r = goome_window_icon((goome *)arg_p(env, a, n, 0), (const goome_bitmap *)arg_p(env, a, n, 1));
+    return ret_i(env, r);
+}
+
 static napi_value w_goome_draw_bitmap(napi_env env, napi_callback_info info)
 {
     napi_value a[8];
@@ -2043,6 +2052,7 @@ static const struct api_fn api_fns[] = {
     {"bitmap_error", w_goome_bitmap_error},
     {"bitmap_from_argb", w_goome_bitmap_from_argb},
     {"bitmap_free", w_goome_bitmap_free},
+    {"window_icon", w_goome_window_icon},
     {"draw_bitmap", w_goome_draw_bitmap},
     {"draw_bitmap_part", w_goome_draw_bitmap_part},
     {"draw_bitmap_nine", w_goome_draw_bitmap_nine},

@@ -558,6 +558,8 @@ export declare class Goome {
   ui(): Ui;
   /** Sets the window title. */
   setTitle(title: string): void;
+  /** Sets the window icon from a bitmap (copied, 1 to 1024 px a side), `null` goes back to the default. Throws NotSupported for overlays and offscreen. */
+  setIcon(bitmap?: Bitmap | null): void;
   /** Sets the window client size, logical. */
   setSize(w: number, h: number): void;
   /**
