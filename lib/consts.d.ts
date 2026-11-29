@@ -516,6 +516,7 @@ export declare const PRESET_MINT: number;
 export declare const PRESET_HIGH_CONTRAST: number;
 /** Theme preset: rose. */
 export declare const PRESET_ROSE: number;
+export declare const PRESET_SKY: number;
 /** How many theme presets there are. */
 export declare const PRESET_COUNT: number;
 /** Editing action you can rebind: copy. */

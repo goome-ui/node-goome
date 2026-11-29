@@ -125,7 +125,45 @@ test("frame copy, dirty and resize", () => {
   const p = 25 * 400 + 25;
   assert.deepStrictEqual([...rgba.subarray(p * 4, p * 4 + 4)], [255, 0, 0, 128]);
   assert.throws(() => g.frameCopy(new Uint8Array(10)), RangeError);
+  assert.throws(() => g.frameCopy(4096), TypeError);
   g.resize(100, 50, 1);
   assert.deepStrictEqual([g.monitors()[0].area.w, g.monitors()[0].area.h], [100, 50]);
+  assert.ok(!f.fresh);
+  assert.throws(() => f.pixels, goome.Gone);
   g.close();
+});
+
+test("window icon is not supported offscreen", () => {
+  const g = open();
+  const icon = goome.Bitmap.fromArgb(new Uint32Array(16 * 16).fill(0xff336699), 16, 16);
+  assert.throws(() => g.setIcon(icon), goome.NotSupported);
+  assert.throws(() => g.setIcon(), goome.NotSupported);
+  assert.throws(() => g.setIcon(null), goome.NotSupported);
+  const wide = goome.Bitmap.fromArgb(new Uint32Array(1025), 1025, 1);
+  assert.throws(() => g.setIcon(wide), goome.BadArg);
+  icon.close();
+  wide.close();
+  g.close();
+});
+
+test("sky preset renders differently", () => {
+  const shot = (preset) => {
+    const g = open();
+    const u = g.ui();
+    u.theme.preset(preset);
+    u.theme.update({ animMs: 0, font: null, fontSize: 14 });
+    for (let i = 0; i < 3; i++) {
+      u.frame(0, () => u.window("w", { x: 6, y: 6, w: 180, h: 0 }, 0, () => u.button("Go")));
+    }
+    const f = g.lastFrame();
+    const h = frameHash(f);
+    u.close();
+    g.close();
+    return h;
+  };
+  assert.strictEqual(goome.PRESET_SKY, 7);
+  assert.strictEqual(goome.PRESET_NAMES[goome.PRESET_SKY], "sky");
+  assert.notStrictEqual(shot("sky"), shot("dark"));
+  assert.notStrictEqual(shot("sky"), shot("light"));
+  assert.strictEqual(shot("sky"), shot(goome.PRESET_SKY));
 });
